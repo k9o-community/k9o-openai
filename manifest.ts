@@ -78,7 +78,7 @@ export const manifest: OpenAiConnectorManifest = {
   manifest_version: MANIFEST_VERSION_V2_LAUNCH,
   slug: "openai",
   name: "OpenAI Connector",
-  version: "0.3.1",
+  version: "0.3.3",
 
   publisher: {
     name: "Kilimanjaro",

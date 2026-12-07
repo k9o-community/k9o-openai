@@ -1,25 +1,24 @@
 // Name a model in the request and read which model answered.
-// Needs an operator token with the PROJECT_EDITOR role in K9O_OPERATOR_TOKEN.
+// Needs a caller with the PROJECT_EDITOR role.
+import { createClient } from "@k9o/core";
 
-const gatewayUrl = "<gateway-url>";
-const projectSlug = "<project-slug>";
-const token = process.env["K9O_OPERATOR_TOKEN"];
-if (!token) throw new Error("Set K9O_OPERATOR_TOKEN to an operator token");
-
-const res = await fetch(`${gatewayUrl}/@${projectSlug}/extensions/openai/api/infer`, {
-  method: "POST",
-  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-  body: JSON.stringify({
-    model: "<model-id>",
-    messages: [{ role: "user", content: "What is the capital of France?" }],
-  }),
+const k9o = createClient({
+  apiKey: process.env.K9O_API_KEY,
+  orgSlug: "<org-slug>",
+  projectSlug: "<project-slug>",
 });
-const body = await res.json();
 
-if (res.status === 200) {
+const openai = k9o.extensions.get("openai");
+
+try {
+  const answer = await openai.models.infer({
+    body: {
+      model: "<model-id>",
+      messages: [{ role: "user", content: "What is the capital of France?" }],
+    },
+  });
   // requested_model is the id you sent; model is the id OpenAI reports it used.
-  console.log(body.model_provenance.requested_model, "->", body.model_provenance.model);
-} else {
-  console.error(res.status, body.code, JSON.stringify(body.context));
-  process.exitCode = 1;
+  console.log(answer.model_provenance.requested_model, "->", answer.model_provenance.model);
+} catch (error) {
+  console.log(`Request refused: ${error instanceof Error ? error.message : error}`);
 }

@@ -24,6 +24,8 @@ Common to the routes:
 
 ### `POST /infer`
 
+Handle method: `models.infer`
+
 Sends one chat request to OpenAI's chat completions API with the operator's bound key and returns the normalized answer.
 
 | | |
@@ -73,7 +75,7 @@ Other fields are ignored. The allowlist, and the default model are not request f
 | `OPENAI_CONNECTOR_UPSTREAM_ERROR` | 502 | OpenAI answered another non-2xx status, or a body that is not a JSON object. | Send again. |
 | `K9O_*` | 400, 403, 429 or 502 | The platform refused the send. | See the error table. |
 
-**Example**: `snippets/illustrative/send-an-inference-request.ts`, `snippets/illustrative/send-an-inference-request.sh`, `snippets/illustrative/request-a-model.ts`, `snippets/illustrative/request-a-model.sh`
+**Example**: `snippets/illustrative/send-an-inference-request.ts` (SDK), `snippets/illustrative/send-an-inference-request.sh` (curl), `snippets/illustrative/request-a-model.ts` (SDK), `snippets/illustrative/request-a-model.sh` (curl)
 
 ### `GET /usage`
 

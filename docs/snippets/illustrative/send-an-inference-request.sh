@@ -1,14 +1,14 @@
-#!/bin/sh
-# Send one chat request through the OpenAI Connector and read the answer and the token counts.
-# Needs an operator token with the PROJECT_EDITOR role in K9O_OPERATOR_TOKEN.
-set -eu
-
-curl -sS -X POST "<gateway-url>/@<project-slug>/extensions/openai/api/infer" \
-  -H "Authorization: Bearer $K9O_OPERATOR_TOKEN" \
+# Illustrative: shows the shape of the call. Replace the placeholders for your project.
+curl -X POST "<gateway-url>/@<project-slug>/extensions/openai/api/infer" \
+  -H "Authorization: Bearer <operator-token>" \
   -H "Content-Type: application/json" \
-  -w '\nHTTP %{http_code}\n' \
   -d '{
     "system": "Answer in one word.",
-    "messages": [{ "role": "user", "content": "What is the capital of France?" }],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the capital of France?"
+      }
+    ],
     "max_tokens": 50
   }'

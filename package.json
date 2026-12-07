@@ -1,6 +1,6 @@
 {
   "name": "@k9o-ext/openai",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "description": "OpenAI connector: routes extension inference calls to OpenAI chat completions with the operator's own key (every tier; credential held and attached by the platform)",
   "type": "module",
   "main": "src/main.ts",

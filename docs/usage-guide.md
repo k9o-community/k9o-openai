@@ -1,6 +1,6 @@
 # OpenAI Connector usage guide
 
-For integrators and operators. Each task starts from a project and ends in a result you can check. Placeholders (`<gateway-url>`, `<project-slug>`, `<model-id>`, `<vault-secret-name>`) are listed in the [README](README.md#2-placeholders). The snippets read an operator token from `K9O_OPERATOR_TOKEN`.
+For integrators and operators. Each task starts from a project and ends in a result you can check. Placeholders (`<gateway-url>`, `<project-slug>`, `<model-id>`, `<vault-secret-name>`) are listed in the [README](README.md#8-placeholders). Each snippet calls the connector through its handle, `k9o.extensions.get("openai")` on the `@k9o/core` client. The operation `infer` in `openapi.yaml` declares the handle method `models.infer`, called as `openai.models.infer(input)`. The input object holds the request body fields under `body`, and no other key; the result holds the fields of its `200` answer. A handle method sends one request to the extension's declared route, with the caller's credential, and the gateway admits operator sessions only.
 
 Operators reach this extension only through the extension forwarder, signed in with a Console or CLI session. A personal access token is refused.
 
@@ -46,7 +46,7 @@ Operators reach this extension only through the extension forwarder, signed in w
 **Before you start**
 
 - Task 1 is done.
-- An operator token with the PROJECT_EDITOR role in `K9O_OPERATOR_TOKEN`.
+- An operator token with the PROJECT_EDITOR role.
 
 **Steps**
 
@@ -58,39 +58,51 @@ Operators reach this extension only through the extension forwarder, signed in w
 
    ```ts
    // Send one chat request through the OpenAI Connector and read the answer and the token counts.
-   // Needs an operator token with the PROJECT_EDITOR role in K9O_OPERATOR_TOKEN.
+   // Needs a caller with the PROJECT_EDITOR role.
+   import { createClient } from "@k9o/core";
 
-   const gatewayUrl = "<gateway-url>";
-   const projectSlug = "<project-slug>";
-   const token = process.env["K9O_OPERATOR_TOKEN"];
-   if (!token) throw new Error("Set K9O_OPERATOR_TOKEN to an operator token");
-
-   const res = await fetch(`${gatewayUrl}/@${projectSlug}/extensions/openai/api/infer`, {
-     method: "POST",
-     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-     body: JSON.stringify({
-       system: "Answer in one word.",
-       messages: [{ role: "user", content: "What is the capital of France?" }],
-       max_tokens: 50,
-     }),
+   const k9o = createClient({
+     apiKey: process.env.K9O_API_KEY,
+     orgSlug: "<org-slug>",
+     projectSlug: "<project-slug>",
    });
-   const body = await res.json();
 
-   if (res.status === 200) {
-     console.log(res.status, JSON.stringify(body, null, 2));
-   } else if (body.code === "OPENAI_CONNECTOR_MODEL_NOT_ALLOWED") {
-     // context.allowed lists the models this connector accepts.
-     console.error(res.status, body.code, JSON.stringify(body.context.allowed));
-     process.exitCode = 1;
-   } else if (body.code === "OPENAI_CONNECTOR_QUOTA_EXCEEDED" || body.code === "K9O_RATE_LIMITED") {
-     // OpenAI or the platform asked you to slow down. The connector does not retry; wait, then send again.
-     console.error(res.status, body.code);
-     process.exitCode = 1;
-   } else {
+   const openai = k9o.extensions.get("openai");
+
+   try {
+     const answer = await openai.models.infer({
+       body: {
+         system: "Answer in one word.",
+         messages: [{ role: "user", content: "What is the capital of France?" }],
+         max_tokens: 50,
+       },
+     });
+     console.log(answer.content, answer.stop_reason, answer.model_provenance, answer.usage);
+   } catch (error) {
+     // OPENAI_CONNECTOR_MODEL_NOT_ALLOWED lists the accepted models in its context.
+     // OPENAI_CONNECTOR_QUOTA_EXCEEDED and K9O_RATE_LIMITED mean slow down: the connector does not retry; wait, then send again.
      // Other connector codes and the platform's K9O_* codes: see the error table in api-reference.md.
-     console.error(res.status, body.code, body.message);
-     process.exitCode = 1;
+     console.log(`Request refused: ${error instanceof Error ? error.message : error}`);
    }
+   ```
+
+   `snippets/illustrative/send-an-inference-request.sh`
+
+   ```bash
+   # Illustrative: shows the shape of the call. Replace the placeholders for your project.
+   curl -X POST "<gateway-url>/@<project-slug>/extensions/openai/api/infer" \
+     -H "Authorization: Bearer <operator-token>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "system": "Answer in one word.",
+       "messages": [
+         {
+           "role": "user",
+           "content": "What is the capital of France?"
+         }
+       ],
+       "max_tokens": 50
+     }'
    ```
 
    Expected result: status 200 with `content`, `stop_reason`, `model_provenance` (`model`, `requested_model`, `provider`) and `usage` (`input_tokens`, `output_tokens`). The fields are in the [API reference](api-reference.md#post-infer).
@@ -147,30 +159,47 @@ Operators reach this extension only through the extension forwarder, signed in w
 
    ```ts
    // Name a model in the request and read which model answered.
-   // Needs an operator token with the PROJECT_EDITOR role in K9O_OPERATOR_TOKEN.
+   // Needs a caller with the PROJECT_EDITOR role.
+   import { createClient } from "@k9o/core";
 
-   const gatewayUrl = "<gateway-url>";
-   const projectSlug = "<project-slug>";
-   const token = process.env["K9O_OPERATOR_TOKEN"];
-   if (!token) throw new Error("Set K9O_OPERATOR_TOKEN to an operator token");
-
-   const res = await fetch(`${gatewayUrl}/@${projectSlug}/extensions/openai/api/infer`, {
-     method: "POST",
-     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-     body: JSON.stringify({
-       model: "<model-id>",
-       messages: [{ role: "user", content: "What is the capital of France?" }],
-     }),
+   const k9o = createClient({
+     apiKey: process.env.K9O_API_KEY,
+     orgSlug: "<org-slug>",
+     projectSlug: "<project-slug>",
    });
-   const body = await res.json();
 
-   if (res.status === 200) {
+   const openai = k9o.extensions.get("openai");
+
+   try {
+     const answer = await openai.models.infer({
+       body: {
+         model: "<model-id>",
+         messages: [{ role: "user", content: "What is the capital of France?" }],
+       },
+     });
      // requested_model is the id you sent; model is the id OpenAI reports it used.
-     console.log(body.model_provenance.requested_model, "->", body.model_provenance.model);
-   } else {
-     console.error(res.status, body.code, JSON.stringify(body.context));
-     process.exitCode = 1;
+     console.log(answer.model_provenance.requested_model, "->", answer.model_provenance.model);
+   } catch (error) {
+     console.log(`Request refused: ${error instanceof Error ? error.message : error}`);
    }
+   ```
+
+   `snippets/illustrative/request-a-model.sh`
+
+   ```bash
+   # Illustrative: shows the shape of the call. Replace the placeholders for your project.
+   curl -X POST "<gateway-url>/@<project-slug>/extensions/openai/api/infer" \
+     -H "Authorization: Bearer <operator-token>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "model": "<model-id>",
+       "messages": [
+         {
+           "role": "user",
+           "content": "What is the capital of France?"
+         }
+       ]
+     }'
    ```
 
    With `<model-id>` set to an id in the allowlist, the answer is 200 and `model_provenance.model` is the id OpenAI reports. With any other id, the answer is `403 OPENAI_CONNECTOR_MODEL_NOT_ALLOWED` and `context.allowed` lists the allowlist.
