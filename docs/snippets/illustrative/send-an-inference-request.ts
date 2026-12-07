@@ -11,7 +11,7 @@ const k9o = createClient({
 const openai = k9o.extensions.get("openai");
 
 try {
-  const answer = await openai.models.infer({
+  const answer = await openai.model.infer({
     body: {
       system: "Answer in one word.",
       messages: [{ role: "user", content: "What is the capital of France?" }],

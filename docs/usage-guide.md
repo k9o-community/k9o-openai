@@ -1,6 +1,6 @@
 # OpenAI Connector usage guide
 
-For integrators and operators. Each task starts from a project and ends in a result you can check. Placeholders (`<gateway-url>`, `<project-slug>`, `<model-id>`, `<vault-secret-name>`) are listed in the [README](README.md#8-placeholders). Each snippet calls the connector through its handle, `k9o.extensions.get("openai")` on the `@k9o/core` client. The operation `infer` in `openapi.yaml` declares the handle method `models.infer`, called as `openai.models.infer(input)`. The input object holds the request body fields under `body`, and no other key; the result holds the fields of its `200` answer. A handle method sends one request to the extension's declared route, with the caller's credential, and the gateway admits operator sessions only.
+For integrators and operators. Each task starts from a project and ends in a result you can check. Placeholders (`<gateway-url>`, `<project-slug>`, `<model-id>`, `<vault-secret-name>`) are listed in the [README](README.md#8-placeholders). Each snippet calls the connector through its handle, `k9o.extensions.get("openai")` on the `@k9o/core` client. The operation `infer` in `openapi.yaml` declares the handle method `model.infer`, called as `openai.model.infer(input)`. The input object holds the request body fields under `body`, and no other key; the result holds the fields of its `200` answer. A handle method sends one request to the extension's declared route, with the caller's credential, and the gateway admits operator sessions only.
 
 Operators reach this extension only through the extension forwarder, signed in with a Console or CLI session. A personal access token is refused.
 
@@ -70,7 +70,7 @@ Operators reach this extension only through the extension forwarder, signed in w
    const openai = k9o.extensions.get("openai");
 
    try {
-     const answer = await openai.models.infer({
+     const answer = await openai.model.infer({
        body: {
          system: "Answer in one word.",
          messages: [{ role: "user", content: "What is the capital of France?" }],
@@ -171,7 +171,7 @@ Operators reach this extension only through the extension forwarder, signed in w
    const openai = k9o.extensions.get("openai");
 
    try {
-     const answer = await openai.models.infer({
+     const answer = await openai.model.infer({
        body: {
          model: "<model-id>",
          messages: [{ role: "user", content: "What is the capital of France?" }],
@@ -261,3 +261,9 @@ The extension stores nothing about the key, so there is nothing to change in the
 **When it goes wrong**
 
 - If the `purge` hook fails, the platform retries it. The hook is safe to repeat: deleting rows that are already gone changes nothing.
+
+## More operations
+
+| Operation | Route | Platform SDK | curl |
+|---|---|---|---|
+| `model.usage` | `GET /usage` | [SDK](snippets/illustrative/model-usage.ts) | [curl](snippets/illustrative/model-usage.sh) |

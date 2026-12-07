@@ -24,7 +24,7 @@ Common to the routes:
 
 ### `POST /infer`
 
-Handle method: `models.infer`
+Handle method: `model.infer`
 
 Sends one chat request to OpenAI's chat completions API with the operator's bound key and returns the normalized answer.
 
