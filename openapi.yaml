@@ -28,7 +28,7 @@ paths:
   /infer:
     post:
       operationId: infer
-      x-k9o-method: "model.infer"
+      x-k9o-method: "models.infer"
       summary: Route one inference call to OpenAI chat completions
       description: Needs the PROJECT_EDITOR role, because it spends the operator's OpenAI key.
       requestBody:
@@ -51,7 +51,7 @@ paths:
   /usage:
     get:
       operationId: usage
-      x-k9o-method: "model.usage"
+      x-k9o-method: "models.usage"
       summary: Report the stored usage
       description: |
         Needs the PROJECT_ADMIN role. Read-only. Sums the usage rows the connector stored (one per routed
